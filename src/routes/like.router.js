@@ -14,4 +14,4 @@ liRouter.route("/total/:id").get(verifyJWT,totalLikeOnVideo)
 liRouter.route("/on-comment/:id").post(verifyJWT,commentLike);
 liRouter.route("/dislike-comment/:id").delete(verifyJWT,dislikeComment);
 liRouter.route("/comment-like-or-not/:id").get(verifyJWT,findUserLikeThisComment);
-liRouter.route("/total/:id").get(verifyJWT,totalLikeOnComment)
+liRouter.route("/total-comment/:id").get(verifyJWT,totalLikeOnComment);

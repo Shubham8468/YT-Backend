@@ -4,10 +4,21 @@ import cookieParser from 'cookie-parser'
 const app=express();
 
 
+const allowedOrigins = [
+    process.env.CORS_ORIGIN,
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+].filter(Boolean);
+
 app.use(cors({
-    origin :process.env.CORS_ORIGIN,
-    // methods:[],
-    credentials:true
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(null, true);
+        }
+    },
+    credentials: true
 }))
 
 

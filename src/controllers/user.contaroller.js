@@ -191,7 +191,7 @@ export const logoutUser = asyncHandeler(async (req, resp) => {
 // create controller for the refresh the accessToken 
 
 export const refreshAccessToken = asyncHandeler(async (req, resp) => {
-  const incomingRefreshToken = req.cookie.refreshToken || req.body.refreshToken //maby this req are comeing from the mobile app
+  const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken //maby this req are comeing from the mobile app
   if (!incomingRefreshToken) {
     throw new ApiError(401, "Unauthorizes request!")
   }
@@ -280,10 +280,9 @@ export const updateAccoundDetails = asyncHandeler(async (req, resp) => {
     }
   ).select("-password", "-refreshToken")
 
-  return resp.status(200),
-    json(
-      new ApiResponce(200, user, "Accound details updates successfully!")
-    )
+  return resp.status(200).json(
+    new ApiResponce(200, user, "Accound details updates successfully!")
+  )
 
 })
 
@@ -300,7 +299,7 @@ export const updateUserAvatar = asyncHandeler(async (req, resp) => {
   if (!avatar.url) {
     throw new ApiError(400, "Error while uploading on Avatar!")
   }
-  const user = await User.findByIdAndUpdate(user._id,
+  const user = await User.findByIdAndUpdate(req.user?._id,
     {
       $set: {
         avatar: avatar.url
@@ -326,10 +325,10 @@ export const updateUserCoverImage = asyncHandeler(async (req, resp) => {
 
   // upload on Cloudinary..
   const updatedCoverImage = await uploadOnCloudinary(coverImage);
-  if (!updateAccoundDetails.url) {
+  if (!updatedCoverImage?.url) {
     throw new ApiError(400, "Error while uploading on CoverImage!")
   }
-  const user = await User.findByIdAndUpdate(user._id,
+  const user = await User.findByIdAndUpdate(req.user?._id,
     {
       $set: {
         coverImage: updatedCoverImage.url
