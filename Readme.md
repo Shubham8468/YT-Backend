@@ -120,7 +120,6 @@ The server uses `PORT` from the environment and defaults to port `8000`. The app
 | `REFRESH_TOKEN_EXPIRY` | Yes | Refresh token lifetime, for example `10d`. |
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary account cloud name. |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key. |
-| `CLOUDINARY_API_KEY` | Yes | Cloudinary API key. |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret. |
 
 The database name configured by the application is `shubhDB`. It is appended to `MONGODB_URI` during connection.
@@ -277,7 +276,7 @@ Passwords are hashed with bcrypt before saving. Access and refresh tokens are ge
 - `title`
 - `description`
 - `duration`
-- `vives` view count
+- `viwes` view count
 - `isPublished`
 - `owner`
 - Creation and update timestamps
