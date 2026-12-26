@@ -4,8 +4,8 @@ import { Video } from "../models/videos.models.js"
 import { destroyFile, uploadOnCloudinary } from "../utils/cloudnary.js"
 import { ApiResponce } from "../utils/apiResponse.js"
 import mongoose from "mongoose";
-
-
+import { User } from "../models/user.models.js";
+import jwt from "jsonwebtoken";
 export  const uploadVideos=asyncHandeler(async (req,resp)=>{
     const {title,description,isPublished}=req.body;
     if(!title || !description || isPublished === undefined){
@@ -48,7 +48,6 @@ export  const uploadVideos=asyncHandeler(async (req,resp)=>{
         new ApiResponce(200,createVideo,"Videos upload successfully, On platform.")
     )
 })
-
 export const deleteVideos=asyncHandeler(async (req,resp)=>{
     const { id: videoId } = req.params;
     // First we get videosId 
@@ -123,10 +122,59 @@ export const fetchAllUploadedVideos=asyncHandeler(async (req,resp)=>{
     const userId=req.user._id;
     const videos=await Video.find({
         owner:userId
-    })
+    }).populate("owner", "fullName userName avatar email")
     return resp.status(200).json(
         new ApiResponce(200,videos,"All Videos fetch successfully.")
     )
-}
-)
+})
+
+export const getAllPublicVideos = asyncHandeler(async (req, resp) => {
+    const videos = await Video.find({ isPublished: true })
+        .select("-videoFile")
+        .populate("owner", "fullName userName avatar email")
+        .sort({ createdAt: -1 });
+
+    return resp.status(200).json(
+        new ApiResponce(200, videos, "Public videos fetched successfully.")
+    );
+});
+
+export const getVideoById = asyncHandeler(async (req, resp) => {
+    const { id: videoId } = req.params;
+    if (!videoId || !mongoose.Types.ObjectId.isValid(videoId)) {
+        throw new ApiError(400, "Invalid video ID!");
+    }
+    const video = await Video.findById(videoId).populate("owner", "fullName userName avatar email");
+    if (!video) {
+        throw new ApiError(404, "Video not found!");
+    }
+    // Increment video views safely
+    if (!video.viwes || video.viwes == 0) {
+        video.viwes = 1;
+    } else {
+        video.viwes += 1;
+    }
+    // console.log(`current videos viwes is ${video.viwes}`);
+    await video.save({ validateBeforeSave: false });
+
+    // Optionally update user's watch history if authenticated
+    try {
+        const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+        if (token) {
+            const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+            if (decodedToken?._id) {
+                await User.findByIdAndUpdate(decodedToken._id, {
+                    $addToSet: { watchHistory: video._id }
+                });
+            }
+        }
+    } catch (_) {
+        // Continue silently if unauthenticated
+    }
+    return resp.status(200).json(
+        new ApiResponce(200, video, "Video fetched successfully.")
+    );
+
+});
+
 
