@@ -1,6 +1,6 @@
-# Chain Backend
+# YouTub Backend
 
-Chain Backend is a RESTful video and social media API built with Node.js, Express, MongoDB, Mongoose, JWT, Multer, and Cloudinary. It provides user authentication, profile management, video publishing, comments, likes, playlists, channel profiles, and watch history.
+YouTub Backend is a RESTful video and social media API built with Node.js, Express, MongoDB, Mongoose, JWT, Multer, and Cloudinary. It provides user authentication, profile management, video publishing, comments, likes, playlists, channel profiles, and watch history.
 
 The project is implemented as an ES module application and exposes versioned API routes under `/api/v1`.
 
